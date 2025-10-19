@@ -1,19 +1,301 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="uk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Article Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 
-  
-  <title>Practice 4</title>
-
-  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
   <style>
-    .attribution { font-size: 11px; text-align: center; }
-    .attribution a { color: hsl(228, 45%, 44%); }
+    :root{
+      --white: #ffffff;
+      --grey-900: #48556A;
+      --grey-500: #6E8098;
+      --grey-400: #9DAEC2;
+      --grey-200: #ECF2F8;
+
+      --font-sans: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol", sans-serif;
+      --h1-size: clamp(1.25rem, 0.9rem + 1.4vw, 1.85rem);
+      --h1-lh: 1.35;
+      --body-size: 13px;
+      --meta-size: 13px;
+      --body-lh: 1.6;
+      --tracking: 0.12px;
+
+      --s-200: 16px;
+      --s-300: 24px;
+      --s-400: 32px;
+      --s-500: 40px;
+      --s-600: 48px;
+      --s-800: 64px;
+
+      --radius-lg: 16px;
+      --radius-2xl: 20px;
+      --radius-full: 999px;
+      --shadow-card: 0 26px 54px rgba(72,85,106,0.18);
+      --shadow-tooltip: 0 16px 28px rgba(72,85,106,0.30);
+      --btn-shadow: 0 8px 18px rgba(72,85,106,0.25);
+
+      --outline: 2px solid #6E8098;
+    }
+
+    *,*::before,*::after{ box-sizing: border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: var(--font-sans);
+      background: var(--grey-200);
+      color: var(--grey-900);
+      display:grid;
+      place-items:center;
+      padding: clamp(var(--s-300), 4vw, var(--s-800));
+    }
+    img{ display:block; max-width:100%; height:auto; }
+
+    figure.card__media{ margin:0; }
+
+    .card{
+      width:min(900px, 100%);
+      background: var(--white);
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow-card);
+      display:grid;
+      grid-template-columns: 44% 56%;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .card__media {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 20px 0 0 20px;
+      min-height: 320px;
+    }
+
+    .card__media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card__body{
+      padding: var(--s-500);
+      display:grid;
+      grid-template-rows: auto 1fr auto;
+      gap: var(--s-300);
+    }
+
+    .card__title{
+      margin:0;
+      font-size: var(--h1-size);
+      line-height: var(--h1-lh);
+      font-weight: 700;
+      letter-spacing: var(--tracking);
+      color: var(--grey-900);
+    }
+
+    .card__excerpt{
+      margin:0;
+      font-size: var(--body-size);
+      line-height: var(--body-lh);
+      color: var(--grey-500);
+      max-width: 58ch;
+    }
+
+    .card__meta{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: var(--s-300);
+      margin-top: var(--s-200);
+    }
+
+    .author{
+      display:grid;
+      grid-auto-flow:column;
+      gap: 12px;
+      align-items:center;
+      color: var(--grey-500);
+      font-size: var(--meta-size);
+    }
+    .author__avatar{
+      width:40px; height:40px; border-radius:50%;
+      overflow:hidden; background:#c9d3df; display:grid; place-items:center;
+    }
+    .author__name{ font-weight:700; color: var(--grey-900); }
+
+    .share{ position:relative; }
+    .share-btn{
+      inline-size: 40px; block-size: 40px;
+      display: grid; place-items:center;
+      border: 0;
+      border-radius: var(--radius-full);
+      background: var(--grey-200);
+      color: var(--grey-500);
+      cursor: pointer;
+      box-shadow: var(--btn-shadow);
+      transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
+    }
+    .share-btn:hover{ transform: translateY(-1px); }
+    .share-btn:focus-visible{ outline: var(--outline); outline-offset: 2px; }
+
+    .share-popover{
+      position: absolute;
+      right: 0;
+      bottom: 56px;
+      background: var(--grey-900);
+      color: var(--white);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-tooltip);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 5;
+    }
+    .share-popover[data-open="true"]{ opacity:1; pointer-events:auto; transform: translateY(0); }
+
+    .share-popover::after{
+      content:"";
+      position:absolute;
+      bottom:-7px;
+      right: 22px;
+      width:14px; height:14px;
+      background: var(--grey-900);
+      transform: rotate(45deg);
+      border-radius: 2px;
+    }
+
+    .share-popover__label{
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--grey-400);
+    }
+    .share-popover__sep{ width:1px; height:16px; background: rgba(255,255,255,.12); }
+    .social{ display:flex; align-items:center; gap: 14px; }
+    .icon-btn{
+      inline-size: 24px; block-size: 24px;
+      display:grid; place-items:center;
+      color: var(--white);
+      opacity:.9; border-radius: 6px;
+      transition: opacity .15s ease, transform .15s ease;
+    }
+    .icon-btn:hover{ opacity:1; transform: translateY(-1px); }
+    .icon-btn:focus-visible{ outline: var(--outline); outline-offset: 2px; }
+
+    @media (max-width: 900px){
+      .card{ grid-template-columns: 1fr; }
+      .card__body{ padding: var(--s-400); }
+      .card__media{ border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; min-height: 220px; }
+      .card__media img{ border-radius: 0; }
+      .share-popover{ right: 0; bottom: 56px; }
+    }
+
+    .sr-only{
+      position:absolute !important;
+      width:1px; height:1px; margin:-1px; padding:0;
+      overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+    }
   </style>
 </head>
 <body>
 
+  <article class="card">
+    <figure class="card__media">
+      <img src="assets/images/blog_image.png" alt="Фото до статті">
+    </figure>
+
+    <div class="card__body">
+      <h1 class="card__title">Waymo Is A Trillion-Dollar Opportunity. Google Just Needs To Seize It</h1>
+
+      <p class="card__excerpt">
+        The self-driving tech unit is expanding but if Alphabet pushed harder, Waymo could dominate a new market with the potential to generate more revenue than its ad business.
+      </p>
+
+      <div class="card__meta">
+        <div class="author">
+          <span class="author__avatar">
+            <img src="assets/images/avatar_male.png" alt="Аватар автора" width="40" height="40" loading="lazy">
+          </span>
+          <div>
+            <span class="author__name">Viktor Bilash</span><br>
+            <time datetime="2026-09-01">01 Sept 2026</time>
+          </div>
+        </div>
+
+        <div class="share">
+          <button id="shareBtn" class="share-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="shareMenu">
+            <span class="sr-only">Поширити</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 4l6 6-6 6" stroke="#6E8098" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M20 10H9a5 5 0 1 0 0 10h1" stroke="#6E8098" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div id="shareMenu" class="share-popover" role="dialog" aria-modal="false" aria-label="Поширити">
+            <span class="share-popover__label">Share</span>
+            <span class="share-popover__sep" aria-hidden="true"></span>
+            <div class="social" role="group" aria-label="Мережі">
+              <a class="icon-btn" href="#" aria-label="Facebook">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M22.675 0h-21.35C.6 0 0 .6 0 1.342v21.316C0 23.4.6 24 1.325 24h11.495v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.894-4.788 4.66-4.788 1.325 0 2.463.099 2.794.143v3.24l-1.918.001c-1.505 0-1.796.715-1.796 1.763v2.312h3.588l-.467 3.622h-3.121V24h6.116C23.4 24 24 23.4 24 22.658V1.342C24 .6 23.4 0 22.675 0z"/>
+                </svg>
+              </a>
+              <a class="icon-btn" href="#" aria-label="Twitter">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M24 4.557a9.83 9.83 0 0 1-2.828.775 4.932 4.932 0 0 0 2.165-2.724 9.864 9.864 0 0 1-3.127 1.195 4.916 4.916 0 0 0-8.38 4.482A13.94 13.94 0 0 1 1.671 3.149 4.917 4.917 0 0 0 3.195 9.723a4.897 4.897 0 0 1-2.229-.616v.06a4.918 4.918 0 0 0 3.946 4.827 4.903 4.903 0 0 1-2.224.084 4.92 4.92 0 0 0 4.59 3.417A9.868 9.868 0 0 1 0 19.54a13.905 13.905 0 0 0 7.548 2.213c9.056 0 14.01-7.514 14.01-14.028 0-.213-.005-.425-.014-.636A9.935 9.935 0 0 0 24 4.557z"/>
+                </svg>
+              </a>
+              <a class="icon-btn" href="#" aria-label="Pinterest">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 0C5.373 0 0 5.373 0 12c0 4.991 3.065 9.229 7.394 10.93-.102-.93-.194-2.36.04-3.38.212-.925 1.367-5.87 1.367-5.87s-.348-.697-.348-1.728c0-1.619.94-2.83 2.111-2.83.996 0 1.477.747 1.477 1.642 0 1-.636 2.495-.963 3.882-.274 1.165.58 2.114 1.72 2.114 2.064 0 3.651-2.177 3.651-5.31 0-2.776-1.993-4.723-4.838-4.723-3.297 0-5.235 2.472-5.235 5.027 0 .995.383 2.064.861 2.646a.347.347 0 0 1 .08.333c-.09.366-.293 1.166-.333 1.328-.052.212-.171.257-.395.155-1.472-.684-2.39-2.835-2.39-4.568 0-3.716 2.702-7.13 7.801-7.13 4.093 0 7.275 2.919 7.275 6.82 0 4.063-2.559 7.333-6.108 7.333-1.192 0-2.313-.62-2.697-1.354l-.734 2.797c-.267 1.018-.991 2.293-1.476 3.073C9.737 23.872 10.85 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    (function(){
+      const btn = document.getElementById('shareBtn');
+      const menu = document.getElementById('shareMenu');
+
+      function open(){
+        menu.setAttribute('data-open','true');
+        btn.setAttribute('aria-expanded','true');
+        document.addEventListener('click', handleOutside, { once:false });
+      }
+      function close(){
+        menu.removeAttribute('data-open');
+        btn.setAttribute('aria-expanded','false');
+        document.removeEventListener('click', handleOutside);
+      }
+      function handleOutside(e){
+        if(!menu.contains(e.target) && !btn.contains(e.target)) close();
+      }
+
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const isOpen = menu.getAttribute('data-open') === 'true';
+        isOpen ? close() : open();
+      });
+
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'Escape') close();
+      });
+    })();
+  </script>
 </body>
 </html>
